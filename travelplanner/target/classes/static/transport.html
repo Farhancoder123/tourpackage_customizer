@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TripCraft – Choose Your Transport | India</title>
+    <meta name="description"
+        content="Select flight, train, bus or cab for your Indian trip with real airport and station options." />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ====== TRANSPORT PAGE SPECIFIC STYLES ====== */
+        .transport-hero {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            padding: 32px 0 20px;
+            text-align: center;
+        }
+
+        .transport-hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .transport-hero p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .transport-hero .dest-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38bdf8;
+            border-radius: 24px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .transport-layout {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 20px;
+            display: grid;
+            gap: 24px;
+        }
+
+        /* Mode selector tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .mode-tab {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .mode-tab:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .mode-tab.active {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .mode-tab .tab-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .mode-tab .tab-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .mode-tab .tab-price {
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .mode-tab .tab-note {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        /* Section card */
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .section-card h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Source picker */
+        .source-group {
+            margin-bottom: 20px;
+        }
+
+        .source-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .source-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .source-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .source-input option {
+            background: #1a2a3a;
+        }
+
+        /* Destination options */
+        .dest-options-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 0 0 14px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .option-card .opt-code {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: monospace;
+        }
+
+        .option-card .opt-name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .option-card .opt-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(52, 211, 153, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .option-card .opt-badge.nearest {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+
+        /* Train-specific */
+        .opt-distance {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Summary bar */
+        .selection-summary {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(99, 102, 241, 0.1));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-item .s-icon {
+            font-size: 1.5rem;
+        }
+
+        .summary-item .s-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .summary-item .s-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .btn-proceed {
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-proceed:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-proceed:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Train section */
+        .train-info {
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            color: #fbbf24;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .mode-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">✈️ <span>TripCraft</span> India</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="planner.html">Planner</a>
+            <a href="compare.html">Compare Plans</a>
+        </div>
+    </nav>
+
+    <div class="transport-hero">
+        <div id="dest-badge" class="dest-badge">📍 Destination</div>
+        <h1>Choose Your Transport</h1>
+        <p>Select mode, source point and nearest stops to your destination</p>
+    </div>
+
+    <div class="transport-layout">
+
+        <!-- Step 1: Mode Selection -->
+        <div class="section-card">
+            <h2>🚦 Step 1 — Select Transport Mode</h2>
+            <div class="mode-tabs">
+                <div class="mode-tab" onclick="selectMode('BUS')" id="tab-BUS">
+                    <div class="tab-icon">🚌</div>
+                    <div class="tab-name">Bus</div>
+                    <div class="tab-price">₹800</div>
+                    <div class="tab-note">Economy · Overnight routes</div>
+                </div>
+                <div class="mode-tab" onclick="selectMode('TRAIN')" id="tab-TRAIN">
+                    <div class="tab-icon">🚂</div>
+                    <div class="tab-name">Train</div>
+                    <div class="tab-price">₹1,800</div>
+                    <div class="tab-note">Comfortable · Scenic</div>
+                </div>
+                <div class="mode-tab" onclick="selectMode('FLIGHT')" id="tab-FLIGHT">
+                    <div class="tab-icon">✈️</div>
+                    <div class="tab-name">Flight</div>
+                    <div class="tab-price">₹4,500</div>
+                    <div class="tab-note">Fastest · Premium</div>
+                </div>
+                <div class="mode-tab" onclick="selectMode('CAB')" id="tab-CAB">
+                    <div class="tab-icon">🚖</div>
+                    <div class="tab-name">Cab</div>
+                    <div class="tab-price">₹2,500</div>
+                    <div class="tab-note">Door-to-door · Flexible</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Details (conditionally shown) -->
+
+        <!-- FLIGHT SECTION -->
+        <div class="section-card hidden" id="section-FLIGHT">
+            <h2>✈️ Step 2 — Flight Details</h2>
+            <div class="source-group">
+                <label>Your Departure Airport (Source)</label>
+                <select class="source-input" id="flight-source" onchange="updateSummary()">
+                    <option value="">— Select your departure airport —</option>
+                    <option value="DEL|Indira Gandhi International, Delhi">DEL — Indira Gandhi International, Delhi
+                    </option>
+                    <option value="BOM|Chhatrapati Shivaji Maharaj Intl, Mumbai">BOM — Chhatrapati Shivaji, Mumbai
+                    </option>
+                    <option value="BLR|Kempegowda International, Bengaluru">BLR — Kempegowda International, Bengaluru
+                    </option>
+                    <option value="MAA|Chennai International Airport">MAA — Chennai International</option>
+                    <option value="CCU|Netaji Subhash Chandra Bose, Kolkata">CCU — Netaji Subhas Chandra Bose, Kolkata
+                    </option>
+                    <option value="HYD|Rajiv Gandhi International, Hyderabad">HYD — Rajiv Gandhi, Hyderabad</option>
+                    <option value="AMD|Sardar Vallabhbhai Patel, Ahmedabad">AMD — Sardar Vallabhbhai Patel, Ahmedabad
+                    </option>
+                    <option value="PNQ|Pune Airport">PNQ — Pune Airport</option>
+                    <option value="GAU|Lokpriya Gopinath Bordoloi, Guwahati">GAU — Gopinath Bordoloi, Guwahati</option>
+                    <option value="JAI|Jaipur International Airport">JAI — Jaipur International</option>
+                </select>
+            </div>
+            <p class="dest-options-label">📍 Nearest Airports to Your Destination</p>
+            <div class="options-grid" id="flight-dest-options">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- TRAIN SECTION -->
+        <div class="section-card hidden" id="section-TRAIN">
+            <h2>🚂 Step 2 — Train Details</h2>
+            <div class="train-info">
+                ℹ️ India Rail connects most cities. Choose your nearest station and the closest junction to your
+                destination.
+            </div>
+            <div class="source-group">
+                <label>Your Departure Railway Station (Source)</label>
+                <select class="source-input" id="train-source" onchange="updateSummary()">
+                    <option value="">— Select your departure station —</option>
+                    <option value="NDLS|New Delhi Railway Station">NDLS — New Delhi Railway Station</option>
+                    <option value="BCT|Mumbai Central / CST">BCT — Mumbai Central / CST</option>
+                    <option value="SBC|Bengaluru City Junction (KSR)">SBC — Bengaluru City Junction</option>
+                    <option value="MAS|Chennai Central">MAS — Chennai Central</option>
+                    <option value="KOAA|Kolkata Howrah / Sealdah">KOAA — Kolkata Howrah / Sealdah</option>
+                    <option value="SC|Secunderabad Junction">SC — Secunderabad / Hyderabad</option>
+                    <option value="ADI|Ahmedabad Junction">ADI — Ahmedabad Junction</option>
+                    <option value="PUNE|Pune Junction">PUNE — Pune Junction</option>
+                    <option value="JP|Jaipur Junction">JP — Jaipur Junction</option>
+                    <option value="CNB|Kanpur Central">CNB — Kanpur Central</option>
+                </select>
+            </div>
+            <p class="dest-options-label">🚉 Nearest Railway Stations to Your Destination</p>
+            <div class="options-grid" id="train-dest-options">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- BUS SECTION -->
+        <div class="section-card hidden" id="section-BUS">
+            <h2>🚌 Step 2 — Bus Details</h2>
+            <div class="source-group">
+                <label>Your Departure Bus Stand (Source City)</label>
+                <select class="source-input" id="bus-source" onchange="updateSummary()">
+                    <option value="">— Select your departure bus stand —</option>
+                    <option value="Delhi ISBT Kashmiri Gate">Delhi ISBT Kashmiri Gate</option>
+                    <option value="Delhi ISBT Anand Vihar">Delhi ISBT Anand Vihar</option>
+                    <option value="Delhi Sarai Kale Khan Bus Terminal">Delhi Sarai Kale Khan Bus Terminal</option>
+                    <option value="Mumbai Borivali Bus Depot">Mumbai Borivali Bus Depot</option>
+                    <option value="Mumbai Dadar Bus Terminus">Mumbai Dadar Bus Terminus</option>
+                    <option value="Bengaluru Majestic KSRTC Bus Stand">Bengaluru Majestic KSRTC Bus Stand</option>
+                    <option value="Bengaluru Shivajinagar Bus Stand">Bengaluru Shivajinagar Bus Stand</option>
+                    <option value="Hyderabad MGBS (Imlibun)">Hyderabad MGBS (Imlibun)</option>
+                    <option value="Chennai CMBT Bus Terminus">Chennai CMBT Bus Terminus</option>
+                    <option value="Kolkata Esplanade Bus Stand">Kolkata Esplanade Bus Stand</option>
+                    <option value="Jaipur Sindhi Camp Bus Stand">Jaipur Sindhi Camp Bus Stand</option>
+                    <option value="Pune Shivajinagar Bus Stand">Pune Shivajinagar Bus Stand</option>
+                </select>
+            </div>
+            <p class="dest-options-label">🚏 Nearest Bus Stops / Stands at Destination</p>
+            <div class="options-grid" id="bus-dest-options">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- CAB SECTION -->
+        <div class="section-card hidden" id="section-CAB">
+            <h2>🚖 Step 2 — Cab Details</h2>
+            <div class="source-group">
+                <label>Your Pickup Point (Source)</label>
+                <select class="source-input" id="cab-source" onchange="updateSummary()">
+                    <option value="">— Select your pickup point —</option>
+                    <option value="Home / Residential Address">Home / Residential Address</option>
+                    <option value="Nearest Railway Station">Nearest Railway Station</option>
+                    <option value="Nearest Metro Station">Nearest Metro Station</option>
+                    <option value="Nearest Airport">Nearest Airport</option>
+                    <option value="City Bus Stand">City Bus Stand</option>
+                </select>
+            </div>
+            <p class="dest-options-label">📍 Drop-off Points at Destination</p>
+            <div class="options-grid" id="cab-dest-options">
+                <!-- Populated by JS -->
+            </div>
+            <div class="train-info"
+                style="margin-top:16px; background:rgba(99,102,241,0.08); border-color:rgba(99,102,241,0.25); color:#818cf8;">
+                🚖 Cab includes door-to-door pickup & drop. Price varies by distance (estimated ₹2,500 base).
+            </div>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="selection-summary" id="selection-summary" style="display:none;">
+            <div style="display:flex; gap:24px; flex-wrap:wrap;">
+                <div class="summary-item">
+                    <div class="s-icon" id="sum-icon">🚌</div>
+                    <div>
+                        <div class="s-label">Mode</div>
+                        <div class="s-value" id="sum-mode">—</div>
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-icon">📍</div>
+                    <div>
+                        <div class="s-label">From</div>
+                        <div class="s-value" id="sum-from">—</div>
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-icon">🎯</div>
+                    <div>
+                        <div class="s-label">To (Arrival Point)</div>
+                        <div class="s-value" id="sum-to">—</div>
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-icon">💰</div>
+                    <div>
+                        <div class="s-label">Transport Cost</div>
+                        <div class="s-value" id="sum-cost">—</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center;">
+                <button class="btn-back" onclick="goBack()">← Back</button>
+                <button class="btn-proceed" id="btn-proceed" onclick="proceed()" disabled>
+                    Continue to Summary →
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <p>TripCraft India © 2025 — All Indian Destinations, One Platform</p>
+    </footer>
+
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let state = JSON.parse(sessionStorage.getItem('tripState') || '{}');
+        let selectedMode = null;
+        let selectedDestOption = null; // { code, name, type } for flight/train | name for bus/cab
+        let selectedSource = null;
+
+        const TRANSPORT_COSTS = { BUS: 800, TRAIN: 1800, FLIGHT: 4500, CAB: 2500 };
+        const MODE_ICONS = { BUS: '🚌', TRAIN: '🚂', FLIGHT: '✈️', CAB: '🚖' };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update hero badge
+            const destName = state.destinationName || 'Your Destination';
+            document.getElementById('dest-badge').innerHTML = `📍 ${destName}`;
+
+            // If returning to same mode, restore
+            if (state.transportMode) {
+                selectMode(state.transportMode, true);
+            }
+        });
+
+        // ============================================================
+        // PARSE TRANSPORT INFO
+        // ============================================================
+        function parseTransportInfo(info) {
+            const result = { flight: [], bus: [], cab: [] };
+            if (!info) return result;
+            info.split(';').forEach(segment => {
+                const [key, vals] = segment.split(':');
+                if (!vals) return;
+                if (key === 'flight') {
+                    result.flight = vals.split(',').map(v => {
+                        const [code, name] = v.split('|');
+                        return { code, name };
+                    });
+                } else if (key === 'bus') {
+                    result.bus = vals.split(',');
+                } else if (key === 'cab') {
+                    result.cab = vals.split(',');
+                }
+            });
+            return result;
+        }
+
+        // Train stations — derived from bus stops but shown as station names
+        function getTrainStations(transportInfo) {
+            // Use bus stops as nearest stations (they represent the same locality)
+            const parsed = parseTransportInfo(transportInfo);
+            // Provide sensible station names based on parsed bus stops
+            if (parsed.bus && parsed.bus.length > 0) {
+                return parsed.bus.map(b => {
+                    // Convert bus stand to station name
+                    const s = b.replace('Bus Stand', 'Railway Station')
+                        .replace('Bus Terminal', 'Junction')
+                        .replace('KSRTC', '')
+                        .replace('JKSRTC', '')
+                        .replace('HRTC', '')
+                        .trim();
+                    return s;
+                });
+            }
+            return [];
+        }
+
+        // ============================================================
+        // SELECT MODE
+        // ============================================================
+        function selectMode(mode, restoring = false) {
+            // Reset selection
+            selectedDestOption = null;
+            selectedSource = null;
+
+            selectedMode = mode;
+            document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + mode).classList.add('active');
+
+            // Hide all sections
+            ['FLIGHT', 'TRAIN', 'BUS', 'CAB'].forEach(m => {
+                document.getElementById('section-' + m).classList.add('hidden');
+            });
+            // Show relevant
+            document.getElementById('section-' + mode).classList.remove('hidden');
+
+            // Populate destination options
+            const transportInfo = state.destinationTransportInfo || '';
+            const parsed = parseTransportInfo(transportInfo);
+
+            if (mode === 'FLIGHT') {
+                renderFlightOptions(parsed.flight);
+            } else if (mode === 'TRAIN') {
+                renderTrainOptions(getTrainStations(transportInfo));
+            } else if (mode === 'BUS') {
+                renderBusOptions(parsed.bus);
+            } else if (mode === 'CAB') {
+                renderCabOptions(parsed.cab);
+            }
+
+            updateSummary();
+            updateSummaryBar();
+            document.getElementById('selection-summary').style.display = 'flex';
+        }
+
+        // ============================================================
+        // RENDER OPTIONS
+        // ============================================================
+        function renderFlightOptions(airports) {
+            const container = document.getElementById('flight-dest-options');
+            if (!airports || airports.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted)">No airport data available.</p>';
+                return;
+            }
+            container.innerHTML = airports.map((a, i) => `
+      <div class="option-card" id="fopt-${i}" onclick="selectDestOption('flight', '${a.code}', '${a.name}', ${i})">
+        <div class="opt-code">${a.code}</div>
+        <div class="opt-name">${a.name}</div>
+        <span class="opt-badge ${i === 0 ? '' : 'nearest'}">${i === 0 ? '✈ Nearest' : i === 1 ? '2nd Nearest' : '3rd Nearest'}</span>
+      </div>
+    `).join('');
+        }
+
+        function renderTrainOptions(stations) {
+            const container = document.getElementById('train-dest-options');
+            if (!stations || stations.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted)">No station data available.</p>';
+                return;
+            }
+            container.innerHTML = stations.map((s, i) => `
+      <div class="option-card" id="topt-${i}" onclick="selectDestOption('train', '${s}', '${s}', ${i})">
+        <div class="opt-code" style="font-size:1.1rem;">🚉</div>
+        <div class="opt-name" style="font-weight:600; margin-top:6px;">${s}</div>
+        <span class="opt-badge ${i === 0 ? '' : 'nearest'}">${i === 0 ? 'Main Station' : i === 1 ? '2nd Option' : '3rd Option'}</span>
+      </div>
+    `).join('');
+        }
+
+        function renderBusOptions(stops) {
+            const container = document.getElementById('bus-dest-options');
+            if (!stops || stops.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted)">No bus stand data available.</p>';
+                return;
+            }
+            container.innerHTML = stops.map((s, i) => `
+      <div class="option-card" id="bopt-${i}" onclick="selectDestOption('bus', '${s}', '${s}', ${i})">
+        <div class="opt-code" style="font-size:1.1rem;">🚏</div>
+        <div class="opt-name" style="font-weight:600; margin-top:6px;">${s}</div>
+        <span class="opt-badge ${i === 0 ? '' : 'nearest'}">${i === 0 ? 'Central Stand' : i === 1 ? '2nd Nearest' : '3rd Nearest'}</span>
+      </div>
+    `).join('');
+        }
+
+        function renderCabOptions(points) {
+            const container = document.getElementById('cab-dest-options');
+            if (!points || points.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted)">No pickup data available.</p>';
+                return;
+            }
+            container.innerHTML = points.map((p, i) => `
+      <div class="option-card" id="copt-${i}" onclick="selectDestOption('cab', '${p}', '${p}', ${i})">
+        <div class="opt-code" style="font-size:1.1rem;">📍</div>
+        <div class="opt-name" style="font-weight:600; margin-top:6px;">${p}</div>
+        <span class="opt-badge nearest">${i === 0 ? 'City Center' : i === 1 ? 'Near Hotel' : 'Via Airport'}</span>
+      </div>
+    `).join('');
+        }
+
+        // ============================================================
+        // SELECT DESTINATION OPTION
+        // ============================================================
+        function selectDestOption(type, code, name, idx) {
+            selectedDestOption = { code, name };
+            // Deselect all
+            const prefix = { flight: 'fopt', train: 'topt', bus: 'bopt', cab: 'copt' }[type];
+            document.querySelectorAll(`[id^="${prefix}-"]`).forEach(el => el.classList.remove('selected'));
+            document.getElementById(`${prefix}-${idx}`).classList.add('selected');
+            updateSummary();
+            updateSummaryBar();
+        }
+
+        // ============================================================
+        // GET SOURCE VALUE
+        // ============================================================
+        function getSourceValue() {
+            const inputId = { FLIGHT: 'flight-source', TRAIN: 'train-source', BUS: 'bus-source', CAB: 'cab-source' }[selectedMode];
+            if (!inputId) return null;
+            const el = document.getElementById(inputId);
+            return el ? el.value : null;
+        }
+
+        // ============================================================
+        // UPDATE SUMMARY
+        // ============================================================
+        function updateSummary() {
+            selectedSource = getSourceValue();
+            updateSummaryBar();
+        }
+
+        function updateSummaryBar() {
+            if (!selectedMode) return;
+
+            const icons = { BUS: '🚌', TRAIN: '🚂', FLIGHT: '✈️', CAB: '🚖' };
+            const modeName = { BUS: 'Bus', TRAIN: 'Train', FLIGHT: 'Flight', CAB: 'Cab' }[selectedMode];
+            const costs = { BUS: '₹800', TRAIN: '₹1,800', FLIGHT: '₹4,500', CAB: '₹2,500' };
+
+            document.getElementById('sum-icon').textContent = icons[selectedMode];
+            document.getElementById('sum-mode').textContent = modeName;
+
+            const src = getSourceValue();
+            document.getElementById('sum-from').textContent = src
+                ? src.split('|').slice(-1)[0] || src
+                : '— not selected —';
+
+            document.getElementById('sum-to').textContent = selectedDestOption
+                ? (selectedDestOption.name || selectedDestOption.code)
+                : '— not selected —';
+
+            document.getElementById('sum-cost').textContent = costs[selectedMode];
+
+            const canProceed = selectedMode && src && selectedDestOption;
+            document.getElementById('btn-proceed').disabled = !canProceed;
+        }
+
+        // ============================================================
+        // PROCEED
+        // ============================================================
+        function proceed() {
+            if (!selectedMode || !selectedDestOption || !getSourceValue()) return;
+
+            const src = getSourceValue();
+            const srcDisplay = src.split('|').slice(-1)[0] || src;
+
+            state.transportMode = selectedMode;
+            state.transportSource = src;
+            state.transportSourceDisplay = srcDisplay;
+            state.transportDestOption = selectedDestOption.name || selectedDestOption.code;
+            state.transportCost = TRANSPORT_COSTS[selectedMode];
+
+            sessionStorage.setItem('tripState', JSON.stringify(state));
+            window.location.href = 'summary.html';
+        }
+
+        function goBack() {
+            window.location.href = 'planner.html';
+        }
+    </script>
+</body>
+
+</html>

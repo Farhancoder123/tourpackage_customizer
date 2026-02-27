@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripCraft India – Plan Your Perfect Trip</title>
+    <meta name="description"
+        content="Plan budget-smart trips across India. Choose destinations, hotels, activities, and transports with live pricing.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">✈</span>
+                <span>TripCraft</span>
+                <span class="logo-india">India</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="compare.html" class="nav-link">Compare Plans</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-bg">
+            <div class="hero-overlay"></div>
+            <div class="hero-particles" id="particles"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">🇮🇳 Explore Incredible India</div>
+            <h1 class="hero-title">Your Perfect Indian Trip<br><span class="gradient-text">Crafted for You</span></h1>
+            <p class="hero-subtitle">Destinations. Hotels. Activities. Smart budgeting. All in one place.</p>
+
+            <!-- SEARCH CARD -->
+            <div class="search-card glass-card" id="searchCard">
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label for="destination" class="form-label">
+                            <span class="label-icon">📍</span> Destination
+                        </label>
+                        <select id="destination" class="form-select" required>
+                            <option value="">Choose a destination</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget" class="form-label">
+                            <span class="label-icon">💰</span> Your Budget (₹)
+                        </label>
+                        <input type="number" id="budget" class="form-input" placeholder="e.g. 25000" min="1000"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="days" class="form-label">
+                            <span class="label-icon">📅</span> Number of Days
+                        </label>
+                        <input type="number" id="days" class="form-input" placeholder="e.g. 5" min="1" max="30"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="travelMonth" class="form-label">
+                            <span class="label-icon">📅</span> Travel Month
+                        </label>
+                        <select id="travelMonth" class="form-select" required>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="search-actions">
+                    <button class="btn btn-primary btn-large" id="planBtn" onclick="startPlanning()">
+                        <span>Plan My Trip</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button class="btn btn-outline btn-large" id="smartBtn" onclick="getSmartRecommendation()">
+                        <span>🤖 Smart Recommend</span>
+                    </button>
+                </div>
+                <div id="smartResult" class="smart-result hidden"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DESTINATION CARDS -->
+    <section class="destinations-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Popular Destinations</h2>
+                <p class="section-subtitle">10 handpicked destinations across India</p>
+            </div>
+            <div class="destinations-grid" id="destinationsGrid">
+                <div class="loading-spinner">Loading destinations...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES STRIP -->
+    <section class="features-strip">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🎯</span>
+                    <div>
+                        <h4>Smart Budget Planning</h4>
+                        <p>AI-powered recommendations within your budget</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <div>
+                        <h4>Live Price Breakdown</h4>
+                        <p>See exactly where every rupee goes</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔄</span>
+                    <div>
+                        <h4>Compare 3 Plans</h4>
+                        <p>Budget · Balanced · Luxury side-by-side</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🏷</span>
+                    <div>
+                        <h4>Discount Coupons</h4>
+                        <p>Save with special promo codes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 TripCraft India · Crafted with ❤ for Indian travellers</p>
+        </div>
+    </footer>
+
+    <script>
+        const API = '';
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        async function loadDestinations() {
+            try {
+                const res = await fetch(`${API}/api/destinations`);
+                const destinations = await res.json();
+                const select = document.getElementById('destination');
+                const grid = document.getElementById('destinationsGrid');
+                grid.innerHTML = '';
+
+                destinations.forEach(d => {
+                    // Populate dropdown
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = `${d.name}, ${d.state}`;
+                    select.appendChild(opt);
+
+                    // Build destination card
+                    const card = document.createElement('div');
+                    card.className = 'dest-card';
+                    card.onclick = () => {
+                        document.getElementById('destination').value = d.id;
+                        document.getElementById('searchCard').scrollIntoView({ behavior: 'smooth' });
+                    };
+                    card.innerHTML = `
+                        <div class="dest-card-img" style="background-image:url('${d.imageUrl}')">
+                            <div class="dest-card-overlay"></div>
+                            <div class="dest-card-info">
+                                <h3>${d.name}</h3>
+                                <p class="dest-state">${d.state}</p>
+                                <p class="dest-cost">From ₹${d.baseCostPerDay}/day</p>
+                            </div>
+                        </div>
+                        <div class="dest-card-body">
+                            <p>${d.description}</p>
+                            <div class="dest-tags">
+                                ${d.popularFor ? d.popularFor.split(',').slice(0, 3).map(t => `<span class="tag">${t.trim()}</span>`).join('') : ''}
+                            </div>
+                            <p class="dest-season">🌤 Best: ${d.bestSeason || 'Year round'}</p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (e) {
+                document.getElementById('destinationsGrid').innerHTML = '<p style="color:#ef4444">Failed to load destinations. Is the server running?</p>';
+            }
+        }
+
+        // Set default travel month to current month
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentMonth = new Date().getMonth() + 1;
+            document.getElementById('travelMonth').value = String(currentMonth);
+        });
+
+        function startPlanning() {
+            const destId = document.getElementById('destination').value;
+            const budget = document.getElementById('budget').value;
+            const days = document.getElementById('days').value;
+            const month = document.getElementById('travelMonth').value;
+
+            if (!destId) { alert('Please select a destination'); return; }
+            if (!budget || budget < 1000) { alert('Please enter a valid budget (min ₹1000)'); return; }
+            if (!days || days < 1) { alert('Please enter number of days'); return; }
+
+            window.location.href = `planner.html?dest=${destId}&budget=${budget}&days=${days}`;
+        }
+
+        async function getSmartRecommendation() {
+            const destId = document.getElementById('destination').value;
+            const budget = document.getElementById('budget').value;
+            const days = document.getElementById('days').value;
+            const month = document.getElementById('travelMonth').value;
+            const season = 'NORMAL'; // will be refined on planner page per month
+
+            if (!destId || !budget || !days) {
+                alert('Please fill in destination, budget, and days first');
+                return;
+            }
+
+            const btn = document.getElementById('smartBtn');
+            btn.textContent = '⏳ Analysing...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API}/api/recommendations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ destinationId: +destId, budget: +budget, numDays: +days, season })
+                });
+                const rec = await res.json();
+                showSmartResult(rec, +budget);
+            } catch (e) {
+                alert('Failed to get recommendation');
+            } finally {
+                btn.textContent = '🤖 Smart Recommend';
+                btn.disabled = false;
+            }
+        }
+
+        function showSmartResult(rec, budget) {
+            const div = document.getElementById('smartResult');
+            const p = rec.estimatedPricing;
+            const overBudget = p.overBudget;
+            div.className = `smart-result ${overBudget ? 'over-budget' : 'under-budget'}`;
+            div.innerHTML = `
+                <div class="smart-header">
+                    <span class="smart-icon">${overBudget ? '⚠️' : '✅'}</span>
+                    <strong>Smart Recommendation</strong>
+                </div>
+                <div class="smart-details">
+                    <span>🏨 ${rec.recommendedHotelName} <em>(${rec.recommendedHotelType})</em></span>
+                    <span>🚌 ${rec.recommendedTransport}</span>
+                    <span>🎯 ${rec.recommendedActivityNames.length} activities</span>
+                    <span class="smart-price ${overBudget ? 'text-red' : 'text-green'}">
+                        Total: ₹${p.totalCost.toLocaleString('en-IN')}
+                        ${overBudget ? `(₹${Math.abs(p.budgetDifference).toLocaleString('en-IN')} over budget)` : `(₹${p.budgetDifference.toLocaleString('en-IN')} saved)`}
+                    </span>
+                </div>
+                <p class="smart-msg">${rec.message}</p>
+                <button class="btn btn-primary btn-sm" onclick="applyRecommendation(${rec.recommendedHotelId}, '${rec.recommendedTransport}', [${rec.recommendedActivityIds}])">
+                    Use This Plan →
+                </button>
+            `;
+            div.classList.remove('hidden');
+        }
+
+        function applyRecommendation(hotelId, transport, activityIds) {
+            const destId = document.getElementById('destination').value;
+            const budget = document.getElementById('budget').value;
+            const days = document.getElementById('days').value;
+            window.location.href = `planner.html?dest=${destId}&budget=${budget}&days=${days}&recHotel=${hotelId}&recTransport=${transport}&recActivities=${activityIds.join(',')}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDestinations);
+    </script>
+</body>
+
+</html>

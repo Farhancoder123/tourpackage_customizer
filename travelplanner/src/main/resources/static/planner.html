@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Planner – TripCraft India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ===== MONTH PICKER ===== */
+        .month-picker-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .month-picker-section .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 0 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .month-btn {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 4px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.18s;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+        }
+
+        .month-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .month-btn.selected {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        .month-btn.peak {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        .month-btn.peak.selected {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+        }
+
+        .month-btn.off {
+            background: rgba(52, 211, 153, 0.1);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #34d399;
+        }
+
+        .month-btn.off.selected {
+            background: rgba(52, 211, 153, 0.22);
+            border-color: #10b981;
+        }
+
+        .month-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .legend-dot.peak {
+            background: #ef4444;
+        }
+
+        .legend-dot.off {
+            background: #10b981;
+        }
+
+        .legend-dot.normal {
+            background: #64748b;
+        }
+
+        .season-status-bar {
+            margin-top: 12px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .season-status-bar.peak-bar {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .season-status-bar.off-bar {
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: #34d399;
+        }
+
+        .season-status-bar.normal-bar {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+        }
+
+        /* ===== TRANSPORT HINT ===== */
+        .transport-hint {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(56, 189, 248, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .transport-hint .hint-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .transport-hint p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .transport-hint strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body class="planner-page">
+    <nav class="navbar scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">✈</span>
+                <span>TripCraft</span>
+                <span class="logo-india">India</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">← Back to Home</a>
+                <a href="compare.html" class="nav-link">Compare Plans</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="planner-wrapper">
+        <!-- LEFT: Configuration Panel -->
+        <div class="planner-left">
+
+            <!-- Destination Info -->
+            <div class="planner-card" id="destInfoCard">
+                <div class="planner-card-header">📍 <span id="destName">Loading...</span></div>
+                <div id="destInfoBody" class="dest-info-body"></div>
+            </div>
+
+            <!-- Month / Season Picker -->
+            <div class="month-picker-section">
+                <div class="section-title">📅 Travel Month <span
+                        style="color:var(--text); font-weight:400; text-transform:none; letter-spacing:0; font-size:0.82rem;">—
+                        select when you plan to travel</span></div>
+                <div class="month-grid" id="monthGrid">
+                    <!-- Populated by JS with peak/off labels -->
+                </div>
+                <div class="month-legend">
+                    <div class="legend-item"><span class="legend-dot peak"></span> Peak Season (×1.3 price)</div>
+                    <div class="legend-item"><span class="legend-dot off"></span> Off Season (×0.8 discount)</div>
+                    <div class="legend-item"><span class="legend-dot normal"></span> Normal (base price)</div>
+                </div>
+                <div class="season-status-bar" id="seasonStatusBar">Loading...</div>
+            </div>
+
+            <!-- Hotel Selection -->
+            <div class="planner-card">
+                <div class="planner-card-header">🏨 Choose Your Hotel</div>
+                <div class="hotel-type-tabs" id="hotelTypeTabs">
+                    <button class="tab-btn active" data-type="ALL" onclick="filterHotels('ALL')">All</button>
+                    <button class="tab-btn" data-type="BUDGET" onclick="filterHotels('BUDGET')">💚 Budget</button>
+                    <button class="tab-btn" data-type="STANDARD" onclick="filterHotels('STANDARD')">💙 Standard</button>
+                    <button class="tab-btn" data-type="LUXURY" onclick="filterHotels('LUXURY')">💛 Luxury</button>
+                </div>
+                <div class="hotel-grid" id="hotelGrid">
+                    <div class="loading-spinner">Loading hotels...</div>
+                </div>
+            </div>
+
+            <!-- Transport Hint -->
+            <div class="transport-hint">
+                <div class="hint-icon">🚌</div>
+                <div>
+                    <p><strong>Transport selection is on the next step!</strong><br>
+                        After confirming hotel &amp; activities, you'll choose your transport mode — Flight, Train, Bus
+                        or Cab — and select the exact airports or pickup points for your trip.</p>
+                </div>
+            </div>
+
+            <!-- Activity Selection -->
+            <div class="planner-card">
+                <div class="planner-card-header">🎯 Activities <span class="activity-count" id="actCount">(0
+                        selected)</span></div>
+                <div class="activities-list" id="activitiesList">
+                    <div class="loading-spinner">Loading activities...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: Live Pricing Sidebar -->
+        <div class="planner-right">
+            <div class="pricing-card sticky-card">
+                <div class="pricing-header">
+                    <h3>Cost Breakdown</h3>
+                    <span class="season-badge" id="seasonBadge">Normal</span>
+                </div>
+
+                <!-- Budget Warning -->
+                <div id="budgetWarning" class="budget-warning hidden">
+                    <span class="warn-icon">⚠️</span>
+                    <div><strong>Over Budget!</strong> <span id="warningAmount"></span></div>
+                </div>
+                <div id="budgetGood" class="budget-good hidden">
+                    <span class="good-icon">✅</span>
+                    <div><strong>Within Budget</strong> <span id="goodAmount"></span></div>
+                </div>
+
+                <!-- Cost Items -->
+                <div class="cost-breakdown">
+                    <div class="cost-row"><span>📍 Destination Base</span><span id="costBase">₹0</span></div>
+                    <div class="cost-row"><span>🏨 Hotel</span><span id="costHotel">₹0</span></div>
+                    <div class="cost-row"><span>🚌 Transport (est.)</span><span id="costTransport">₹800</span></div>
+                    <div class="cost-row"><span>🎯 Activities</span><span id="costActivity">₹0</span></div>
+                    <div class="cost-row season-row"><span>🌤 Season Adj.</span><span id="costSeason">₹0</span></div>
+                    <div class="cost-divider"></div>
+                    <div class="cost-row"><span>Subtotal</span><span id="costSubtotal">₹0</span></div>
+                    <div class="cost-total-row"><span>TOTAL</span><span id="costTotal">₹0</span></div>
+                    <div class="cost-row budget-row"><span>Your Budget</span><span id="yourBudget">₹0</span></div>
+                </div>
+
+                <!-- Auto-Suggestion -->
+                <div id="autoSuggest" class="auto-suggest hidden">
+                    <div class="suggest-header">💡 Save Money</div>
+                    <div id="suggestContent"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pricing-actions">
+                    <button class="btn btn-outline btn-block" onclick="goCompare()">📊 Compare Plans</button>
+                    <button class="btn btn-primary btn-block" id="confirmBtn" onclick="goTransport()">
+                        Next: Choose Transport →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        const params = new URLSearchParams(window.location.search);
+        const destId = +params.get('dest');
+        const budget = +params.get('budget');
+        const days = +params.get('days');
+        const recHotel = params.get('recHotel') ? +params.get('recHotel') : null;
+        const recActivities = params.get('recActivities') ? params.get('recActivities').split(',').map(Number).filter(Boolean) : [];
+
+        const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        let allHotels = [];
+        let selectedHotelId = null;
+        let selectedActivityIds = new Set();
+        let currentSeason = 'NORMAL';
+        let selectedMonth = null;
+        let destData = null;
+
+        document.getElementById('yourBudget').textContent = '₹' + budget.toLocaleString('en-IN');
+
+        // ===================================================
+        // MONTH PICKER
+        // ===================================================
+        function buildMonthGrid(peakMonths, offMonths) {
+            const peakSet = new Set((peakMonths || '').split(',').map(s => +s.trim()).filter(Boolean));
+            const offSet = new Set((offMonths || '').split(',').map(s => +s.trim()).filter(Boolean));
+            const grid = document.getElementById('monthGrid');
+            grid.innerHTML = MONTH_NAMES.map((name, i) => {
+                const num = i + 1;
+                const cls = peakSet.has(num) ? 'peak' : offSet.has(num) ? 'off' : '';
+                const label = peakSet.has(num) ? '🔥' : offSet.has(num) ? '💰' : '';
+                return `<button class="month-btn ${cls}" id="mbtn-${num}" onclick="selectMonth(${num}, '${cls || 'normal'}')">
+          ${name}<br><span style="font-size:0.7rem">${label}</span>
+        </button>`;
+            }).join('');
+        }
+
+        function selectMonth(num, type) {
+            selectedMonth = num;
+            document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('mbtn-' + num).classList.add('selected');
+
+            const monthName = MONTH_NAMES[num - 1];
+            const bar = document.getElementById('seasonStatusBar');
+            bar.style.display = 'block';
+
+            if (type === 'peak') {
+                currentSeason = 'PEAK';
+                bar.className = 'season-status-bar peak-bar';
+                bar.textContent = `🔥 ${monthName} is Peak Season — prices are 30% higher. Book early!`;
+                document.getElementById('seasonBadge').textContent = '🔥 Peak Season';
+            } else if (type === 'off') {
+                currentSeason = 'OFF_SEASON';
+                bar.className = 'season-status-bar off-bar';
+                bar.textContent = `💰 ${monthName} is Off Season — enjoy a 20% discount on hotel rates!`;
+                document.getElementById('seasonBadge').textContent = '💰 Off Season';
+            } else {
+                currentSeason = 'NORMAL';
+                bar.className = 'season-status-bar normal-bar';
+                bar.textContent = `☀️ ${monthName} is Normal Season — standard rates apply.`;
+                document.getElementById('seasonBadge').textContent = '☀️ Normal Season';
+            }
+            recalculate();
+        }
+
+        // ===================================================
+        // INIT
+        // ===================================================
+        async function init() {
+            await Promise.all([loadDestInfo(), loadHotels(), loadActivities()]);
+            if (recHotel) {
+                selectedHotelId = recHotel;
+                markSelectedHotel(recHotel);
+            }
+            if (recActivities.length > 0) {
+                recActivities.forEach(id => selectedActivityIds.add(id));
+                recActivities.forEach(id => {
+                    const cb = document.getElementById('act-' + id);
+                    if (cb) cb.checked = true;
+                });
+                updateActivityCount();
+            }
+            // Auto-select current month
+            const currentMonth = new Date().getMonth() + 1;
+            const btn = document.getElementById('mbtn-' + currentMonth);
+            if (btn) btn.click();
+            else recalculate();
+        }
+
+        async function loadDestInfo() {
+            const res = await fetch(`${API}/api/destinations/${destId}`);
+            destData = await res.json();
+            document.getElementById('destName').textContent = `${destData.name}, ${destData.state}`;
+            document.getElementById('destInfoBody').innerHTML = `
+        <p>${destData.description}</p>
+        <div class="dest-tags">
+          ${destData.popularFor ? destData.popularFor.split(',').map(t => `<span class="tag">${t.trim()}</span>`).join('') : ''}
+        </div>
+        <p class="dest-meta">📅 Best time: ${destData.bestSeason || 'Year round'} · ₹${destData.baseCostPerDay}/day base</p>
+      `;
+            buildMonthGrid(destData.peakMonths, destData.offMonths);
+        }
+
+        async function loadHotels() {
+            const res = await fetch(`${API}/api/hotels?destinationId=${destId}`);
+            allHotels = await res.json();
+            renderHotels(allHotels);
+        }
+
+        function renderHotels(hotels) {
+            const grid = document.getElementById('hotelGrid');
+            if (!hotels.length) { grid.innerHTML = '<p class="empty-msg">No hotels found for this filter.</p>'; return; }
+            grid.innerHTML = hotels.map(h => `
+        <div class="hotel-card ${selectedHotelId === h.id ? 'selected' : ''}" id="hotel-${h.id}" onclick="selectHotel(${h.id})">
+          <div class="hotel-img" style="background-image:url('${h.imageUrl}')"></div>
+          <div class="hotel-card-body">
+            <div class="hotel-top">
+              <h4>${h.name}</h4>
+              <span class="hotel-badge badge-${h.type.toLowerCase()}">${h.type}</span>
+            </div>
+            <div class="hotel-rating">⭐ ${h.rating?.toFixed(1)}</div>
+            <div class="hotel-price">₹${h.pricePerNight?.toLocaleString('en-IN')}<span>/night</span></div>
+            <p class="hotel-amenities">${h.amenities || ''}</p>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function filterHotels(type) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            const filtered = type === 'ALL' ? allHotels : allHotels.filter(h => h.type === type);
+            renderHotels(filtered);
+        }
+
+        function selectHotel(id) {
+            selectedHotelId = id;
+            document.querySelectorAll('.hotel-card').forEach(c => c.classList.remove('selected'));
+            const card = document.getElementById('hotel-' + id);
+            if (card) card.classList.add('selected');
+            recalculate();
+        }
+
+        function markSelectedHotel(id) {
+            document.querySelectorAll('.hotel-card').forEach(c => c.classList.remove('selected'));
+            const card = document.getElementById('hotel-' + id);
+            if (card) card.classList.add('selected');
+        }
+
+        async function loadActivities() {
+            const res = await fetch(`${API}/api/activities?destinationId=${destId}`);
+            const activities = await res.json();
+            const list = document.getElementById('activitiesList');
+            list.innerHTML = activities.map(a => `
+        <div class="activity-item ${selectedActivityIds.has(a.id) ? 'selected' : ''}">
+          <label class="activity-label">
+            <input type="checkbox" id="act-${a.id}" value="${a.id}" ${selectedActivityIds.has(a.id) ? 'checked' : ''}
+              onchange="toggleActivity(${a.id}, this.checked)">
+            <div class="activity-details">
+              <div class="activity-top">
+                <span class="activity-name">${a.name}</span>
+                <span class="activity-rating">⭐ ${a.rating?.toFixed(1)}</span>
+              </div>
+              <p class="activity-desc">${a.description}</p>
+              <div class="activity-bottom">
+                <span class="activity-cat tag-${a.category?.toLowerCase()}">${a.category || ''}</span>
+                <span class="activity-price">₹${a.cost?.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+      `).join('');
+        }
+
+        function toggleActivity(id, checked) {
+            if (checked) selectedActivityIds.add(id); else selectedActivityIds.delete(id);
+            const item = document.getElementById('act-' + id)?.closest('.activity-item');
+            if (item) item.classList.toggle('selected', checked);
+            updateActivityCount();
+            recalculate();
+        }
+
+        function updateActivityCount() {
+            document.getElementById('actCount').textContent = `(${selectedActivityIds.size} selected)`;
+        }
+
+        async function recalculate() {
+            const pricing = await fetchPricing();
+            if (!pricing) return;
+            document.getElementById('costBase').textContent = '₹' + pricing.baseCost.toLocaleString('en-IN');
+            document.getElementById('costHotel').textContent = '₹' + pricing.hotelCost.toLocaleString('en-IN');
+            document.getElementById('costTransport').textContent = '₹800–₹4,500';
+            document.getElementById('costActivity').textContent = '₹' + pricing.activityCost.toLocaleString('en-IN');
+            document.getElementById('costSeason').textContent = (pricing.seasonalAdjustment >= 0 ? '+' : '') + '₹' + pricing.seasonalAdjustment.toLocaleString('en-IN');
+            document.getElementById('costSubtotal').textContent = '₹' + pricing.subtotal.toLocaleString('en-IN');
+            document.getElementById('costTotal').textContent = '₹' + pricing.totalCost.toLocaleString('en-IN');
+
+            const warn = document.getElementById('budgetWarning');
+            const good = document.getElementById('budgetGood');
+            if (pricing.overBudget) {
+                warn.classList.remove('hidden'); good.classList.add('hidden');
+                document.getElementById('warningAmount').textContent = `₹${Math.abs(pricing.budgetDifference).toLocaleString('en-IN')} over your budget`;
+                showAutoSuggest(pricing);
+            } else {
+                warn.classList.add('hidden'); good.classList.remove('hidden');
+                document.getElementById('goodAmount').textContent = `₹${pricing.budgetDifference.toLocaleString('en-IN')} remaining`;
+                document.getElementById('autoSuggest').classList.add('hidden');
+            }
+        }
+
+        function showAutoSuggest(pricing) {
+            const div = document.getElementById('autoSuggest');
+            const content = document.getElementById('suggestContent');
+            const suggestions = [];
+            if (selectedActivityIds.size > 0) suggestions.push({ text: 'Remove 1 activity to reduce cost', action: 'removeLastActivity()' });
+            if (currentSeason === 'PEAK') suggestions.push({ text: 'Try travelling in Off Season to save 20%', action: '' });
+            content.innerHTML = suggestions.map(s => `
+        <div class="suggest-item" onclick="${s.action}" style="${s.action ? 'cursor:pointer' : ''};">${s.text}</div>
+      `).join('');
+            div.classList.remove('hidden');
+        }
+
+        function removeLastActivity() {
+            const last = [...selectedActivityIds].pop();
+            if (last != null) {
+                selectedActivityIds.delete(last);
+                const cb = document.getElementById('act-' + last);
+                if (cb) { cb.checked = false; cb.closest('.activity-item').classList.remove('selected'); }
+                updateActivityCount();
+                recalculate();
+            }
+        }
+
+        async function fetchPricing() {
+            try {
+                const res = await fetch(`${API}/api/pricing/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        destinationId: destId,
+                        hotelId: selectedHotelId,
+                        transportMode: 'BUS',
+                        season: currentSeason,
+                        numDays: days,
+                        activityIds: [...selectedActivityIds],
+                        budget
+                    })
+                });
+                return await res.json();
+            } catch (e) { return null; }
+        }
+
+        function goCompare() {
+            window.location.href = `compare.html?dest=${destId}&budget=${budget}&days=${days}&season=${currentSeason}`;
+        }
+
+        async function goTransport() {
+            const pricing = await fetchPricing();
+            const state = {
+                destId,
+                destinationName: destData ? `${destData.name}, ${destData.state}` : '',
+                destinationTransportInfo: destData ? (destData.transportInfo || '') : '',
+                budget,
+                days,
+                season: currentSeason,
+                selectedMonth,
+                hotelId: selectedHotelId,
+                activityIds: [...selectedActivityIds],
+                pricing
+            };
+            sessionStorage.setItem('tripState', JSON.stringify(state));
+            window.location.href = 'transport.html';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

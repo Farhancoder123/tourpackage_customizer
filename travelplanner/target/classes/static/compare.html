@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Plans – TripCraft India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="compare-page">
+    <nav class="navbar scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">✈</span>
+                <span>TripCraft</span>
+                <span class="logo-india">India</span>
+            </a>
+            <div class="nav-links">
+                <a href="javascript:history.back()" class="nav-link">← Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container compare-container">
+        <div class="page-header">
+            <h1>📊 Package Comparison</h1>
+            <p id="compareSubtitle">See all 3 plans side by side and pick the best fit</p>
+        </div>
+
+        <div class="compare-controls glass-card">
+            <div class="compare-form">
+                <div class="form-group">
+                    <label class="form-label">📍 Destination</label>
+                    <select id="compDest" class="form-select" onchange="loadCompare()">
+                        <option value="">Select Destination</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">💰 Budget (₹)</label>
+                    <input type="number" id="compBudget" class="form-input" placeholder="25000" min="1000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📅 Days</label>
+                    <input type="number" id="compDays" class="form-input" placeholder="5" min="1" max="30">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🌤 Season</label>
+                    <select id="compSeason" class="form-select" onchange="loadCompare()">
+                        <option value="NORMAL">Normal</option>
+                        <option value="OFF_SEASON">Off Season</option>
+                        <option value="PEAK">Peak</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="loadCompare()">Compare →</button>
+            </div>
+        </div>
+
+        <div id="compareGrid" class="compare-grid" style="display:none">
+            <!-- Plans will be injected here -->
+        </div>
+
+        <div id="comparePlaceholder" class="compare-placeholder">
+            <div class="placeholder-icon">📊</div>
+            <p>Fill in the form above and click Compare to see Budget, Balanced & Luxury plans side by side</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 TripCraft India</p>
+        </div>
+    </footer>
+
+    <script>
+        const API = '';
+        const params = new URLSearchParams(window.location.search);
+
+        async function loadDestinations() {
+            const res = await fetch(`${API}/api/destinations`);
+            const dests = await res.json();
+            const sel = document.getElementById('compDest');
+            dests.forEach(d => {
+                const o = new Option(`${d.name}, ${d.state}`, d.id);
+                sel.appendChild(o);
+            });
+
+            // Pre-fill from URL params
+            if (params.get('dest')) sel.value = params.get('dest');
+            if (params.get('budget')) document.getElementById('compBudget').value = params.get('budget');
+            if (params.get('days')) document.getElementById('compDays').value = params.get('days');
+            if (params.get('season')) document.getElementById('compSeason').value = params.get('season');
+
+            if (params.get('dest') && params.get('days')) loadCompare();
+        }
+
+        async function loadCompare() {
+            const destId = document.getElementById('compDest').value;
+            const budget = +document.getElementById('compBudget').value || 0;
+            const days = +document.getElementById('compDays').value || 3;
+            const season = document.getElementById('compSeason').value;
+
+            if (!destId) { alert('Please select a destination'); return; }
+
+            document.getElementById('comparePlaceholder').style.display = 'none';
+            document.getElementById('compareGrid').style.display = 'none';
+            document.getElementById('compareGrid').innerHTML = '<div class="loading-spinner center-spin">Generating plans...</div>';
+            document.getElementById('compareGrid').style.display = 'block';
+
+            try {
+                const res = await fetch(`${API}/api/pricing/compare?destinationId=${destId}&numDays=${days}&season=${season}&budget=${budget}`);
+                const plans = await res.json();
+                renderPlans(plans, budget);
+            } catch (e) {
+                document.getElementById('compareGrid').innerHTML = '<p style="color:#ef4444">Failed to load comparison. Please try again.</p>';
+            }
+        }
+
+        function renderPlans(plans, budget) {
+            const grid = document.getElementById('compareGrid');
+            const planIcons = { Budget: '💚', Balanced: '💙', Luxury: '💛' };
+            const planColors = { BUDGET: 'plan-budget', BALANCED: 'plan-balanced', LUXURY: 'plan-luxury' };
+
+            grid.innerHTML = plans.map(plan => {
+                const p = plan.pricing;
+                const icon = Object.entries(planIcons).find(([k]) => plan.planName.includes(k))?.[1] || '⭐';
+                const colorClass = planColors[plan.planType] || '';
+                const within = !p.overBudget && budget > 0;
+
+                return `
+                <div class="plan-card ${colorClass} ${plan.recommended ? 'plan-recommended' : ''}">
+                    ${plan.recommended ? `<div class="recommended-tag">⭐ Best Value</div>` : ''}
+                    <div class="plan-header">
+                        <span class="plan-icon">${icon}</span>
+                        <h3>${plan.planName}</h3>
+                        <span class="plan-badge">${plan.badge}</span>
+                    </div>
+
+                    <div class="plan-hotel">
+                        <div class="plan-section-label">🏨 Hotel</div>
+                        <div class="plan-hotel-name">${plan.hotelName}</div>
+                        <div class="plan-hotel-meta">
+                            <span class="hotel-badge badge-${plan.hotelType?.toLowerCase()}">${plan.hotelType}</span>
+                            <span>⭐ ${plan.hotelRating?.toFixed(1)}</span>
+                            <span>₹${plan.hotelPricePerNight?.toLocaleString('en-IN')}/night</span>
+                        </div>
+                    </div>
+
+                    <div class="plan-transport">
+                        <div class="plan-section-label">🚌 Transport</div>
+                        <span class="transport-pill">${plan.transportMode}</span>
+                    </div>
+
+                    <div class="plan-activities">
+                        <div class="plan-section-label">🎯 Activities (${plan.activityNames?.length || 0})</div>
+                        <ul>${(plan.activityNames || []).map(n => `<li>${n}</li>`).join('')}</ul>
+                    </div>
+
+                    <div class="plan-cost-box">
+                        <div class="plan-cost-row"><span>Hotel</span><span>₹${p.hotelCost?.toLocaleString('en-IN')}</span></div>
+                        <div class="plan-cost-row"><span>Transport</span><span>₹${p.transportCost?.toLocaleString('en-IN')}</span></div>
+                        <div class="plan-cost-row"><span>Activities</span><span>₹${p.activityCost?.toLocaleString('en-IN')}</span></div>
+                        <div class="plan-cost-row"><span>Season</span><span>${p.seasonalAdjustment >= 0 ? '+' : ''}₹${p.seasonalAdjustment?.toLocaleString('en-IN')}</span></div>
+                        <div class="plan-total-row">
+                            <span>TOTAL</span>
+                            <span class="${within ? 'text-green' : 'text-red'}">₹${p.totalCost?.toLocaleString('en-IN')}</span>
+                        </div>
+                        ${budget > 0 ? `<div class="plan-budget-note ${within ? 'text-green' : 'text-red'}">
+                            ${within ? `✓ ₹${p.budgetDifference?.toLocaleString('en-IN')} under budget` : `✗ ₹${Math.abs(p.budgetDifference)?.toLocaleString('en-IN')} over budget`}
+                        </div>` : ''}
+                    </div>
+
+                    <button class="btn btn-primary btn-block plan-select-btn"
+                        onclick="selectPlan(${plan.hotelId}, '${plan.transportMode}', [${(plan.activityIds || []).join(',')}])">
+                        Select This Plan →
+                    </button>
+                </div>
+            `}).join('');
+        }
+
+        function selectPlan(hotelId, transport, activityIds) {
+            const destId = document.getElementById('compDest').value;
+            const budget = document.getElementById('compBudget').value;
+            const days = document.getElementById('compDays').value;
+            const season = document.getElementById('compSeason').value;
+            window.location.href = `planner.html?dest=${destId}&budget=${budget}&days=${days}&season=${season}&recHotel=${hotelId}&recTransport=${transport}&recActivities=${activityIds.join(',')}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDestinations);
+    </script>
+</body>
+
+</html>

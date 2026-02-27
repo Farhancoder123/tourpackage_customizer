@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Summary – TripCraft India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="summary-page">
+    <nav class="navbar scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">✈</span>
+                <span>TripCraft</span>
+                <span class="logo-india">India</span>
+            </a>
+            <div class="nav-links">
+                <a href="javascript:history.back()" class="nav-link">← Modify Plan</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container summary-container">
+        <div class="page-header">
+            <h1>🗺 Your Tour Summary</h1>
+            <p>Review, apply discounts, and confirm your perfect trip</p>
+        </div>
+
+        <div class="summary-layout">
+            <!-- LEFT: Summary Details -->
+            <div class="summary-left">
+                <!-- Package Info Card -->
+                <div class="summary-card" id="summaryDetailsCard">
+                    <div class="loading-spinner">Loading your package...</div>
+                </div>
+
+                <!-- Coupon Section -->
+                <div class="summary-card">
+                    <h3 class="summary-card-title">🏷 Apply Coupon</h3>
+                    <div class="coupon-hints">
+                        <div class="coupon-chips">
+                            Try:
+                            <span class="coupon-chip" onclick="applyCouponCode('SAVE10')">SAVE10</span>
+                            <span class="coupon-chip" onclick="applyCouponCode('SUMMER20')">SUMMER20</span>
+                            <span class="coupon-chip" onclick="applyCouponCode('FIRSTTRIP')">FIRSTTRIP</span>
+                            <span class="coupon-chip" onclick="applyCouponCode('LUXURY25')">LUXURY25</span>
+                        </div>
+                    </div>
+                    <div class="coupon-input-row">
+                        <input type="text" id="couponInput" class="form-input" placeholder="Enter coupon code"
+                            style="text-transform:uppercase">
+                        <button class="btn btn-primary" onclick="applyCoupon()">Apply</button>
+                    </div>
+                    <div id="couponResult" class="coupon-result hidden"></div>
+                </div>
+
+                <!-- Save / Load Section -->
+                <div class="summary-card">
+                    <h3 class="summary-card-title">💾 Save & Load Package</h3>
+                    <div class="save-load-grid">
+                        <div>
+                            <p class="section-desc">Save your package to revisit or modify later.</p>
+                            <div class="save-row">
+                                <input type="text" id="packageName" class="form-input"
+                                    placeholder="Package name (optional)">
+                                <button class="btn btn-outline" onclick="savePackage()">💾 Save to DB</button>
+                            </div>
+                            <button class="btn btn-outline btn-block" onclick="downloadTxt()" style="margin-top:8px">📄
+                                Download as .txt</button>
+                        </div>
+                        <div>
+                            <p class="section-desc">Load a previously saved package ID.</p>
+                            <div class="save-row">
+                                <input type="number" id="loadId" class="form-input" placeholder="Package ID">
+                                <button class="btn btn-outline" onclick="loadPackage()">📂 Load</button>
+                            </div>
+                            <p class="section-desc" style="margin-top:8px">Or upload a saved .txt file:</p>
+                            <input type="file" id="fileInput" accept=".txt" class="file-input"
+                                onchange="loadFromFile(event)">
+                        </div>
+                    </div>
+                    <div id="saveResult" class="coupon-result hidden"></div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Cost Summary + Confirm -->
+            <div class="summary-right">
+                <div class="summary-cost-card sticky-card">
+                    <h3>Cost Summary</h3>
+
+                    <div class="cost-breakdown">
+                        <div class="cost-row"><span>📍 Destination Base</span><span id="sBase">₹0</span></div>
+                        <div class="cost-row"><span>🏨 Hotel</span><span id="sHotel">₹0</span></div>
+                        <div class="cost-row"><span>🚌 Transport</span><span id="sTransport">₹0</span></div>
+                        <div class="cost-row"><span>🎯 Activities</span><span id="sActivity">₹0</span></div>
+                        <div class="cost-row season-row"><span>🌤 Season</span><span id="sSeason">₹0</span></div>
+                        <div class="cost-divider"></div>
+                        <div class="cost-row"><span>Subtotal</span><span id="sSubtotal">₹0</span></div>
+                        <div class="cost-row discount-row" id="sCouponRow" style="display:none">
+                            <span>🏷 Coupon (<span id="sCouponCode"></span>)</span>
+                            <span id="sCouponDiscount" class="text-green">-₹0</span>
+                        </div>
+                        <div class="cost-total-row">
+                            <span>TOTAL</span>
+                            <span id="sTotal">₹0</span>
+                        </div>
+                        <div class="cost-row budget-row">
+                            <span>Your Budget</span>
+                            <span id="sBudget">₹0</span>
+                        </div>
+                    </div>
+
+                    <div id="sBudgetStatus" class="budget-status-bar"></div>
+
+                    <button class="btn btn-primary btn-block btn-large" onclick="confirmBooking()" id="confirmBtn">
+                        🎉 Confirm Booking
+                    </button>
+                    <p class="confirm-note">No payment required. Booking is saved to your profile.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <div class="modal-icon">🎉</div>
+            <h2>Booking Confirmed!</h2>
+            <p id="modalMsg">Your tour package has been saved successfully.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal()">Plan Another Trip</button>
+                <button class="btn btn-primary" onclick="window.location.href='index.html'">Go Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        let state = JSON.parse(sessionStorage.getItem('tripState') || '{}');
+        let appliedCoupon = null;
+
+        async function init() {
+            if (!state.destId) {
+                document.getElementById('summaryDetailsCard').innerHTML = '<p style="color:#ef4444">No trip data found. Please <a href="index.html">start from home</a>.</p>';
+                return;
+            }
+
+            // Fill cost sidebar
+            fillCostSidebar(state.pricing, state.budget);
+
+            // Load details
+            const [dest, hotel, activitiesAll] = await Promise.all([
+                fetch(`${API}/api/destinations/${state.destId}`).then(r => r.json()),
+                state.hotelId ? fetch(`${API}/api/hotels/${state.hotelId}`).then(r => r.json()) : Promise.resolve(null),
+                fetch(`${API}/api/activities?destinationId=${state.destId}`).then(r => r.json())
+            ]);
+
+            const selectedActs = (activitiesAll || []).filter(a => (state.activityIds || []).includes(a.id));
+
+            document.getElementById('summaryDetailsCard').innerHTML = `
+                <h3 class="summary-card-title">🗺 Trip Overview</h3>
+                <div class="summary-info-grid">
+                    <div class="info-item">
+                        <span class="info-label">📍 Destination</span>
+                        <span class="info-value">${dest.name}, ${dest.state}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">📅 Duration</span>
+                        <span class="info-value">${state.days} Days</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">📅 Travel Month</span>
+                        <span class="info-value">${state.selectedMonth ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][state.selectedMonth - 1] : '—'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">🌤 Season</span>
+                        <span class="info-value">${(state.season || 'NORMAL').replace('_', ' ')}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">🛡 Status</span>
+                        <span class="info-value">Under Review</span>
+                    </div>
+                </div>
+
+                ${hotel ? `
+                <div class="summary-section">
+                    <h4>🏨 Hotel</h4>
+                    <div class="summary-hotel-row">
+                        <div class="summary-hotel-img" style="background-image:url('${hotel.imageUrl}')"></div>
+                        <div>
+                            <strong>${hotel.name}</strong>
+                            <span class="hotel-badge badge-${hotel.type?.toLowerCase()}">${hotel.type}</span>
+                            <p>⭐ ${hotel.rating?.toFixed(1)} · ₹${hotel.pricePerNight?.toLocaleString('en-IN')}/night</p>
+                            <p class="text-muted">${hotel.amenities || ''}</p>
+                        </div>
+                    </div>
+                </div>` : ''}
+
+                <div class="summary-section">
+                    <h4>🚌 Transport Details</h4>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.2); border-radius:12px;">
+                            <span style="font-size:1.8rem">${{ BUS: '🚌', TRAIN: '🚂', FLIGHT: '✈️', CAB: '🚖' }[state.transportMode] || '🚌'}</span>
+                            <div>
+                                <div style="font-weight:700; font-size:1rem;"><span class="transport-pill">${state.transportMode || 'BUS'}</span></div>
+                                <div style="color:var(--text-muted); font-size:0.82rem; margin-top:6px;">
+                                    <span>🛫 From: <strong style="color:var(--text)">${state.transportSourceDisplay || state.transportSource || '—'}</strong></span>
+                                </div>
+                                <div style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">
+                                    <span>🛬 To: <strong style="color:var(--text)">${state.transportDestOption || '—'}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-section">
+                    <h4>🎯 Activities (${selectedActs.length})</h4>
+                    <div class="summary-activities">
+                        ${selectedActs.length ? selectedActs.map(a => `
+                            <div class="summary-activity-item">
+                                <div>
+                                    <strong>${a.name}</strong>
+                                    <span class="activity-rating">⭐ ${a.rating?.toFixed(1)}</span>
+                                </div>
+                                <span>₹${a.cost.toLocaleString('en-IN')}</span>
+                            </div>
+                        `).join('') : '<p class="text-muted">No activities selected</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function fillCostSidebar(p, budget) {
+            if (!p) return;
+            document.getElementById('sBase').textContent = '₹' + (p.baseCost || 0).toLocaleString('en-IN');
+            document.getElementById('sHotel').textContent = '₹' + (p.hotelCost || 0).toLocaleString('en-IN');
+
+            // Use transportCost from transport page if available (overrides backend estimate)
+            const transportDisplay = state.transportCost
+                ? '₹' + state.transportCost.toLocaleString('en-IN')
+                : '₹' + (p.transportCost || 0).toLocaleString('en-IN');
+            document.getElementById('sTransport').textContent = transportDisplay;
+
+            document.getElementById('sActivity').textContent = '₹' + (p.activityCost || 0).toLocaleString('en-IN');
+            document.getElementById('sSeason').textContent = ((p.seasonalAdjustment || 0) >= 0 ? '+' : '') + '₹' + (p.seasonalAdjustment || 0).toLocaleString('en-IN');
+
+            // Recalculate total with correct transport cost
+            const effectiveTransport = state.transportCost || p.transportCost || 0;
+            const adjustedTotal = (p.baseCost || 0) + (p.hotelCost || 0) + effectiveTransport + (p.activityCost || 0) + (p.seasonalAdjustment || 0) - (p.couponDiscount || 0);
+            const adjustedSubtotal = (p.baseCost || 0) + (p.hotelCost || 0) + effectiveTransport + (p.activityCost || 0) + (p.seasonalAdjustment || 0);
+
+            document.getElementById('sSubtotal').textContent = '₹' + adjustedSubtotal.toLocaleString('en-IN');
+            document.getElementById('sTotal').textContent = '₹' + adjustedTotal.toLocaleString('en-IN');
+            document.getElementById('sBudget').textContent = '₹' + (budget || 0).toLocaleString('en-IN');
+
+            const statusBar = document.getElementById('sBudgetStatus');
+            const diff = (budget || 0) - adjustedTotal;
+            if (diff < 0) {
+                statusBar.className = 'budget-status-bar over-budget-bar';
+                statusBar.innerHTML = `⚠️ Over budget by ₹${Math.abs(diff).toLocaleString('en-IN')}`;
+            } else {
+                statusBar.className = 'budget-status-bar good-budget-bar';
+                statusBar.innerHTML = `✅ ₹${diff.toLocaleString('en-IN')} within budget`;
+            }
+        }
+
+        function applyCouponCode(code) {
+            document.getElementById('couponInput').value = code;
+            applyCoupon();
+        }
+
+        async function applyCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            if (!code) { alert('Please enter a coupon code'); return; }
+
+            const res = await fetch(`${API}/api/coupons/apply`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code })
+            });
+            const data = await res.json();
+            const div = document.getElementById('couponResult');
+
+            if (data.valid) {
+                appliedCoupon = data;
+                div.className = 'coupon-result coupon-success';
+                div.innerHTML = `✅ <strong>${data.code}</strong> applied — ${data.discountPercent}% off! ${data.description}`;
+                div.classList.remove('hidden');
+
+                // Recalculate with coupon
+                const newP = await recalcWithCoupon(code);
+                if (newP) {
+                    state.pricing = newP;
+                    fillCostSidebar(newP, state.budget);
+                    document.getElementById('sCouponRow').style.display = 'flex';
+                    document.getElementById('sCouponCode').textContent = code;
+                    document.getElementById('sCouponDiscount').textContent = '-₹' + newP.couponDiscount.toLocaleString('en-IN');
+                }
+            } else {
+                appliedCoupon = null;
+                div.className = 'coupon-result coupon-error';
+                div.innerHTML = `❌ Invalid coupon. Try: SAVE10, SUMMER20, FIRSTTRIP, LUXURY25`;
+                div.classList.remove('hidden');
+            }
+        }
+
+        async function recalcWithCoupon(code) {
+            try {
+                const res = await fetch(`${API}/api/pricing/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        destinationId: state.destId,
+                        hotelId: state.hotelId,
+                        transportMode: state.transportMode || state.transport || 'BUS',
+                        season: state.season,
+                        numDays: +state.days,
+                        activityIds: state.activityIds || [],
+                        couponCode: code,
+                        budget: +state.budget
+                    })
+                });
+                return await res.json();
+            } catch (e) { return null; }
+        }
+
+        function generateTxtContent(dest, hotel) {
+            const p = state.pricing || {};
+            const lines = [
+                '========================================',
+                '         TRIPCRAFT INDIA TOUR PLAN      ',
+                '========================================',
+                `Destination   : ${dest?.name || ''}, ${dest?.state || ''}`,
+                `Duration      : ${state.days} Days`,
+                `Season        : ${state.season}`,
+                `Hotel         : ${hotel?.name || 'Not selected'} (${hotel?.type || ''})`,
+                `Transport     : ${state.transportMode || state.transport || 'N/A'}`,
+                `From          : ${state.transportSourceDisplay || state.transportSource || 'N/A'}`,
+                `To (Arrival)  : ${state.transportDestOption || 'N/A'}`,
+                '',
+                '--- COST BREAKDOWN ---',
+                `Destination Base : ₹${(p.baseCost || 0).toLocaleString('en-IN')}`,
+                `Hotel            : ₹${(p.hotelCost || 0).toLocaleString('en-IN')}`,
+                `Transport        : ₹${(p.transportCost || 0).toLocaleString('en-IN')}`,
+                `Activities       : ₹${(p.activityCost || 0).toLocaleString('en-IN')}`,
+                `Seasonal Adj.    : ₹${(p.seasonalAdjustment || 0).toLocaleString('en-IN')}`,
+                `Subtotal         : ₹${(p.subtotal || 0).toLocaleString('en-IN')}`,
+                `Coupon Discount  : -₹${(p.couponDiscount || 0).toLocaleString('en-IN')}`,
+                `TOTAL COST       : ₹${(p.totalCost || 0).toLocaleString('en-IN')}`,
+                `Your Budget      : ₹${(state.budget || 0).toLocaleString('en-IN')}`,
+                '',
+                '--- PACKAGE DATA (JSON) ---',
+                JSON.stringify(state, null, 2),
+                '========================================'
+            ];
+            return lines.join('\n');
+        }
+
+        async function downloadTxt() {
+            const [dest, hotel] = await Promise.all([
+                fetch(`${API}/api/destinations/${state.destId}`).then(r => r.json()).catch(() => null),
+                state.hotelId ? fetch(`${API}/api/hotels/${state.hotelId}`).then(r => r.json()).catch(() => null) : Promise.resolve(null)
+            ]);
+            const txt = generateTxtContent(dest, hotel);
+            const blob = new Blob([txt], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TripCraft_${dest?.name || 'Package'}_${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function savePackage() {
+            const name = document.getElementById('packageName').value.trim() || 'My Tour Package';
+            try {
+                const res = await fetch(`${API}/api/packages/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, ...state })
+                });
+                const data = await res.json();
+                const div = document.getElementById('saveResult');
+                div.className = 'coupon-result coupon-success';
+                div.innerHTML = `✅ Saved! Package ID: <strong>${data.id}</strong> — use this ID to load later.`;
+                div.classList.remove('hidden');
+            } catch (e) {
+                alert('Failed to save package');
+            }
+        }
+
+        async function loadPackage() {
+            const id = document.getElementById('loadId').value;
+            if (!id) { alert('Please enter a package ID'); return; }
+            try {
+                const res = await fetch(`${API}/api/packages/${id}`);
+                const data = await res.json();
+                const loaded = JSON.parse(data.packageJson);
+                sessionStorage.setItem('tripState', JSON.stringify(loaded));
+                state = loaded;
+                await init();
+                const div = document.getElementById('saveResult');
+                div.className = 'coupon-result coupon-success';
+                div.innerHTML = `✅ Package "<strong>${data.name}</strong>" loaded from ${data.createdAt}`;
+                div.classList.remove('hidden');
+            } catch (e) {
+                alert('Failed to load package. Check the ID.');
+            }
+        }
+
+        function loadFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const content = e.target.result;
+                const jsonMatch = content.match(/--- PACKAGE DATA \(JSON\) ---\n([\s\S]+?)\n={3,}/);
+                if (jsonMatch) {
+                    try {
+                        const loaded = JSON.parse(jsonMatch[1]);
+                        sessionStorage.setItem('tripState', JSON.stringify(loaded));
+                        state = loaded;
+                        init();
+                        alert('Package loaded from file!');
+                    } catch {
+                        alert('Could not parse package JSON from file.');
+                    }
+                } else {
+                    alert('No package data found in this file.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function confirmBooking() {
+            const btn = document.getElementById('confirmBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Confirming...';
+            try {
+                await fetch(`${API}/api/packages/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: 'Confirmed Booking', status: 'CONFIRMED', ...state })
+                });
+                document.getElementById('confirmModal').classList.remove('hidden');
+            } catch (e) {
+                alert('Booking confirmation failed. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🎉 Confirm Booking';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
